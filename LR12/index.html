@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Трекер прочитаних книг — Практична робота №12</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div class="container">
+    <header class="page-header">
+        <div class="page-header__title">
+            <h1>Трекер прочитаних книг</h1>
+            <p class="page-header__subtitle">Практична робота №12 · Варіант 9 · CSS-анімація прогресу читання</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="animation-toggle" class="btn btn-outline">Пауза анімацій</button>
+            <button type="button" id="theme-toggle" class="btn btn-outline">Темна тема</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Загальний прогрес бібліотеки, обчислений з масиву книг у localStorage -->
+        <section class="section overview" aria-labelledby="overview-heading">
+            <div class="overview__top">
+                <h2 id="overview-heading">Загальний прогрес читання</h2>
+                <span class="animation-indicator" id="animation-status" role="status" aria-live="polite">Анімації активні</span>
+            </div>
+
+            <div class="stats-grid" aria-label="Статистика бібліотеки">
+                <div class="stat-card">
+                    <span class="stat-card__label">Усього книг</span>
+                    <strong class="stat-card__value" id="stat-total-books">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Читаю зараз</span>
+                    <strong class="stat-card__value" id="stat-reading-books">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Прочитано</span>
+                    <strong class="stat-card__value" id="stat-completed-books">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-card__label">Сторінок прочитано</span>
+                    <strong class="stat-card__value" id="stat-total-pages">0 / 0</strong>
+                </div>
+            </div>
+
+            <div class="overall-progress">
+                <div class="progress-meta">
+                    <label for="overall-progress-bar" class="progress-meta__label">Сумарний прогрес по всіх книгах</label>
+                    <span class="progress-meta__text" id="overall-progress-text">Сторінка 0 із 0 (0%)</span>
+                </div>
+                <progress id="overall-progress-bar" class="reading-progress reading-progress--overall" value="0" max="1"></progress>
+            </div>
+        </section>
+
+        <!-- Пошук і фільтрація списку книг -->
+        <section class="section controls-section" aria-labelledby="filters-heading">
+            <h2 id="filters-heading" class="visually-hidden">Пошук та фільтрація книг</h2>
+            <search>
+                <form id="filter-form" class="filter-bar" aria-labelledby="filters-heading">
+                    <div class="filter-bar__row">
+                        <div class="filter-bar__search">
+                            <label for="search-input">Пошук за назвою або автором</label>
+                            <input
+                                type="search"
+                                id="search-input"
+                                name="q"
+                                placeholder="Наприклад: Кобзар або Джордж Орвелл"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                enterkeyhint="search"
+                            >
+                        </div>
+
+                        <div class="sort-control">
+                            <label for="sort-select">Сортування</label>
+                            <select id="sort-select" name="sort">
+                                <option value="updated">За останнім оновленням</option>
+                                <option value="progress-desc">За прогресом (спадання)</option>
+                                <option value="progress-asc">За прогресом (зростання)</option>
+                                <option value="title">За назвою (А–Я)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="reset-demo-btn" class="btn btn-outline filter-bar__reset">Скинути демо-дані</button>
+                    </div>
+
+                    <fieldset class="filter-group">
+                        <legend>Статус читання</legend>
+                        <div class="radio-row">
+                            <div class="radio-option">
+                                <input type="radio" id="filter-all" name="status" value="all" checked>
+                                <label for="filter-all">Усі</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="filter-reading" name="status" value="reading">
+                                <label for="filter-reading">Читаю</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="filter-completed" name="status" value="completed">
+                                <label for="filter-completed">Прочитані</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="filter-planned" name="status" value="planned">
+                                <label for="filter-planned">Не початі</label>
+                            </div>
+                        </div>
+                    </fieldset>
+                </form>
+            </search>
+        </section>
+
+        <!-- Сповіщення про зміни прогресу та операції -->
+        <div id="live-feedback" class="flash" role="status" aria-live="polite" hidden></div>
+
+        <!-- Список книг з індивідуальними анімованими прогрес-барами -->
+        <section class="section books-section" aria-labelledby="books-heading">
+            <div class="books-section__header">
+                <h2 id="books-heading">Список книг</h2>
+                <p class="summary-inline" id="visible-count" aria-live="polite"></p>
+            </div>
+            <div id="books-list" class="books-list"></div>
+            <p id="empty-state" class="empty" hidden>За обраними критеріями книг не знайдено.</p>
+        </section>
+
+        <!-- Форма додавання нової книги -->
+        <section class="section form-wrap" aria-labelledby="add-book-heading">
+            <h2 id="add-book-heading">Додати нову книгу</h2>
+            <form id="add-book-form" action="#" method="post" aria-labelledby="add-book-heading" novalidate>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="book-title">Назва книги <span aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="book-title"
+                            name="title"
+                            required
+                            minlength="2"
+                            maxlength="120"
+                            autocomplete="off"
+                            enterkeyhint="next"
+                            aria-describedby="hint-title error-title"
+                        >
+                        <span id="hint-title" class="field-hint">Від 2 до 120 символів.</span>
+                        <div id="error-title" class="field-error" role="alert"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="book-author">Автор <span aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="book-author"
+                            name="author"
+                            required
+                            minlength="2"
+                            maxlength="80"
+                            autocomplete="off"
+                            enterkeyhint="next"
+                            aria-describedby="hint-author error-author"
+                        >
+                        <span id="hint-author" class="field-hint">Від 2 до 80 символів.</span>
+                        <div id="error-author" class="field-error" role="alert"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="book-total-pages">Усього сторінок (Y) <span aria-hidden="true">*</span></label>
+                        <input
+                            type="number"
+                            id="book-total-pages"
+                            name="totalPages"
+                            inputmode="numeric"
+                            required
+                            min="1"
+                            max="5000"
+                            step="1"
+                            enterkeyhint="next"
+                            aria-describedby="hint-total-pages error-total-pages"
+                        >
+                        <span id="hint-total-pages" class="field-hint">Ціле число від 1 до 5000.</span>
+                        <div id="error-total-pages" class="field-error" role="alert"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="book-current-page">Поточна сторінка (X)</label>
+                        <input
+                            type="number"
+                            id="book-current-page"
+                            name="currentPage"
+                            inputmode="numeric"
+                            min="0"
+                            max="5000"
+                            step="1"
+                            value="0"
+                            enterkeyhint="done"
+                            aria-describedby="hint-current-page error-current-page"
+                        >
+                        <span id="hint-current-page" class="field-hint">Від 0 до загальної кількості сторінок.</span>
+                        <div id="error-current-page" class="field-error" role="alert"></div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn" id="add-book-submit">Додати книгу до трекера</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="section info-footer">
+        <p>Дані зберігаються локально в <code>localStorage</code> (ключ <code>practicum12_books_v1</code>). Оновлення сторінки плавно змінює ширину прогрес-бару через CSS <code>transition</code>; повторювані <code>@keyframes</code>-анімації зупиняються кнопкою паузи, при згортанні вкладки та за налаштуванням <code>prefers-reduced-motion</code>.</p>
+    </footer>
+</div>
+</body>
+</html>

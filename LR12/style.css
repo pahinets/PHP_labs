@@ -1,0 +1,813 @@
+/* ==========================================================================
+   Трекер прочитаних книг — Практична робота №12 (Варіант 9)
+   Стилі, світла/темна теми, CSS transition прогрес-бару та @keyframes
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+    --page-bg: #eef1f5;
+    --surface: #ffffff;
+    --surface-alt: #f5f7fa;
+    --surface-hover: #e7ecf2;
+    --text: #1c2430;
+    --text-muted: #526072;
+    --border: #cfd7e3;
+    --border-strong: #768396;
+    --input-bg: #ffffff;
+    --accent: #2f5d8a;
+    --accent-border: #23476b;
+    --accent-hover: #244b70;
+    --focus-ring: #0b57d0;
+
+    /* Кольори прогресу читання (достатній контраст із треком) */
+    --progress-track: #dce3ec;
+    --progress-fill-planned: #6e7f96;
+    --progress-fill-reading: #2f5d8a;
+    --progress-fill-near: #b86e00;
+    --progress-fill-done: #2f7d32;
+
+    --badge-reading-bg: #e3eef9;
+    --badge-reading-border: #8eb3d9;
+    --badge-reading-text: #1b4973;
+
+    --badge-done-bg: #e6f4e7;
+    --badge-done-border: #7cb880;
+    --badge-done-text: #1e5b22;
+
+    --badge-planned-bg: #eef1f5;
+    --badge-planned-border: #a6b2c2;
+    --badge-planned-text: #455264;
+
+    --danger-bg: #fdecec;
+    --danger-border: #c96c6c;
+    --danger-text: #992626;
+    --danger-hover: #f9d6d6;
+
+    --ok-bg: #e6f4e7;
+    --ok-border: #7cb880;
+    --ok-text: #1e5b22;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-pill: 1e5px;
+    --shadow-card: 0 1px 3px rgb(20 30 45 / 0.08);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #12161c;
+    --surface: #1b212a;
+    --surface-alt: #232b36;
+    --surface-hover: #2d3745;
+    --text: #e6ebf2;
+    --text-muted: #a4b0c0;
+    --border: #364150;
+    --border-strong: #67758a;
+    --input-bg: #141920;
+    --accent: #4c82b8;
+    --accent-border: #6397cc;
+    --accent-hover: #5c91c7;
+    --focus-ring: #8ab4f8;
+
+    --progress-track: #2e3847;
+    --progress-fill-planned: #8b9bb0;
+    --progress-fill-reading: #5c97d1;
+    --progress-fill-near: #e09f3e;
+    --progress-fill-done: #4fb355;
+
+    --badge-reading-bg: #1e334a;
+    --badge-reading-border: #4874a3;
+    --badge-reading-text: #b7d7f7;
+
+    --badge-done-bg: #1d3822;
+    --badge-done-border: #4a8c53;
+    --badge-done-text: #b0e5b5;
+
+    --badge-planned-bg: #27303d;
+    --badge-planned-border: #556377;
+    --badge-planned-text: #c2ccd9;
+
+    --danger-bg: #3b2226;
+    --danger-border: #995058;
+    --danger-text: #f3a6ae;
+    --danger-hover: #4d2c31;
+
+    --ok-bg: #1d3822;
+    --ok-border: #4a8c53;
+    --ok-text: #b0e5b5;
+
+    --shadow-card: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+/* ===== Базові налаштування ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Verdana, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 920px;
+    margin-inline: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+/* Помітний індикатор клавіатурного фокусу */
+:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ===== Шапка ===== */
+.page-header {
+    background: var(--accent);
+    color: #ffffff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.25;
+}
+
+.page-header__subtitle {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.92;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ===== Секції ===== */
+.section {
+    padding: 18px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.section:first-child {
+    border-top: 0;
+}
+
+.section h2 {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+}
+
+/* ===== Кнопки ===== */
+.btn {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #ffffff;
+    border: 1px solid var(--accent-border);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-outline {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+}
+
+.btn-outline:hover:not(:disabled) {
+    background: var(--surface-hover);
+}
+
+.btn-sm {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+}
+
+.btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--danger-hover);
+}
+
+/* ===== Огляд та статистика ===== */
+.overview__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 12px;
+}
+
+.overview__top h2 {
+    margin: 0;
+}
+
+.animation-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+.animation-indicator::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--progress-fill-done);
+}
+
+:root.animations-paused .animation-indicator::before,
+:root.tab-hidden .animation-indicator::before {
+    background: var(--progress-fill-near);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-block-end: 16px;
+}
+
+.stat-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat-card__label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.stat-card__value {
+    font-size: 1.15rem;
+}
+
+/* ===== Прогрес-бар читання (нативний <progress> + CSS transition) ===== */
+.overall-progress {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+}
+
+.progress-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 8px;
+}
+
+.progress-meta__label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.progress-meta__text {
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* Налаштування нативного <progress> без об'єднання префіксних псевдоелементів */
+progress.reading-progress {
+    --progress-bar-radius: var(--radius-pill);
+    --progress-bar-fill: var(--progress-fill-reading);
+    --progress-fill-transition: background-color 0.35s ease;
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 14px;
+    border: 0 solid;
+    border-radius: var(--progress-bar-radius);
+    overflow: clip;
+    background: var(--progress-track);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    progress.reading-progress {
+        --progress-fill-transition: inline-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+}
+
+progress.reading-progress--overall {
+    block-size: 18px;
+}
+
+progress.reading-progress[data-state="planned"] {
+    --progress-bar-fill: var(--progress-fill-planned);
+}
+
+progress.reading-progress[data-state="reading"] {
+    --progress-bar-fill: var(--progress-fill-reading);
+}
+
+progress.reading-progress[data-state="near"] {
+    --progress-bar-fill: var(--progress-fill-near);
+}
+
+progress.reading-progress[data-state="completed"] {
+    --progress-bar-fill: var(--progress-fill-done);
+}
+
+/* Прозорий внутрішній контейнер треку для WebKit/Blink */
+progress.reading-progress::-webkit-progress-bar {
+    background: transparent;
+}
+
+/* Плавна зміна ширини смуги заповнення у WebKit/Blink (inline-size + колір) */
+progress.reading-progress::-webkit-progress-value {
+    background-color: var(--progress-bar-fill);
+    border-radius: var(--progress-bar-radius);
+    transition: var(--progress-fill-transition);
+}
+
+/* Окреме правило для Firefox (не групувати з ::-webkit-progress-value) */
+progress.reading-progress::-moz-progress-bar {
+    background-color: var(--progress-bar-fill);
+    border-radius: var(--progress-bar-radius);
+    transition: var(--progress-fill-transition);
+}
+
+/* ===== Фільтри та пошук ===== */
+.controls-section {
+    background: var(--surface-alt);
+    padding-block: 14px;
+}
+
+.filter-bar {
+    display: grid;
+    gap: 10px;
+}
+
+.filter-bar__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px auto;
+    align-items: end;
+    gap: 10px;
+}
+
+.filter-bar__search {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-bar__search label,
+.sort-control label {
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.filter-bar input[type="search"],
+.filter-bar select {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-height: 44px;
+    padding: 8px 10px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.filter-bar__reset {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.filter-group {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.filter-group legend {
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding-inline: 6px;
+}
+
+.radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.radio-option input[type="radio"] {
+    accent-color: var(--accent);
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.radio-option label {
+    cursor: pointer;
+    padding-block: 2px;
+}
+
+.sort-control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* ===== Сповіщення ===== */
+.flash {
+    padding: 10px 20px;
+    background: var(--ok-bg);
+    border-top: 1px solid var(--ok-border);
+    color: var(--ok-text);
+    font-weight: 500;
+}
+
+.flash--error {
+    background: var(--danger-bg);
+    border-top-color: var(--danger-border);
+    color: var(--danger-text);
+}
+
+/* ===== Список та картки книг ===== */
+.books-section__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 12px;
+}
+
+.books-section__header h2 {
+    margin: 0;
+}
+
+.summary-inline {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.books-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.book-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.book-card--completed {
+    border-color: var(--badge-done-border);
+}
+
+/* Композиторна поява картки (лише transform та opacity, без перерахунку розмітки) */
+@keyframes card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.book-card--entering {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: card-enter 0.35s ease-out both;
+    }
+}
+
+/* Коротке підкреслення завершення книги при досягненні 100% */
+@keyframes milestone-pop {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.015);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.book-card--celebrate {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: milestone-pop 0.45s ease-out;
+    }
+}
+
+.book-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block-end: 10px;
+}
+
+.book-card__title {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.book-card__author {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Бейджі стану (колір доповнюється текстом і символом) */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.status-badge--planned {
+    background: var(--badge-planned-bg);
+    border-color: var(--badge-planned-border);
+    color: var(--badge-planned-text);
+}
+
+.status-badge--reading {
+    background: var(--badge-reading-bg);
+    border-color: var(--badge-reading-border);
+    color: var(--badge-reading-text);
+}
+
+.status-badge--completed {
+    background: var(--badge-done-bg);
+    border-color: var(--badge-done-border);
+    color: var(--badge-done-text);
+}
+
+/* Повторювана пульсація бейджа для активної книги через transform (композитор) */
+@keyframes badge-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.status-badge--pulse {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: badge-pulse 2.2s ease-in-out infinite;
+    }
+}
+
+/* Зупинка CSS-анімацій через animation-play-state (кнопка паузи або прихована вкладка) */
+:root.animations-paused .status-badge--pulse,
+:root.animations-paused .book-card--entering,
+:root.animations-paused .book-card--celebrate,
+:root.tab-hidden .status-badge--pulse,
+:root.tab-hidden .book-card--entering,
+:root.tab-hidden .book-card--celebrate {
+    animation-play-state: paused;
+}
+
+.book-card__progress {
+    margin-block-end: 12px;
+}
+
+.book-card__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block-start: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.page-jump-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-jump-form label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.page-jump-form input[type="number"] {
+    font: inherit;
+    font-size: max(1rem, 0.9rem);
+    width: 88px;
+    min-height: 36px;
+    padding: 4px 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.empty {
+    margin: 0;
+    padding: 18px;
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--surface-alt);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+/* ===== Форма додавання книги ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field label {
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.field input {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-height: 48px;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+/* Підсвічування помилок лише після взаємодії (:user-invalid або aria-invalid) */
+.field input:user-invalid,
+.field input[aria-invalid="true"] {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+}
+
+.field-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.field-error {
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--danger-text);
+}
+
+.form-actions {
+    margin-block-start: 16px;
+}
+
+.info-footer {
+    background: var(--surface-alt);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.info-footer p {
+    margin: 0;
+}
+
+.info-footer code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.85em;
+}
+
+/* ===== Адаптивність ===== */
+@media (max-width: 720px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-bar__row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    body {
+        padding: 10px;
+    }
+
+    .page-header,
+    .section {
+        padding: 14px;
+    }
+}
+
+@media (pointer: coarse) {
+    .field input,
+    .filter-bar input[type="search"],
+    .filter-bar select {
+        min-height: 52px;
+    }
+}
