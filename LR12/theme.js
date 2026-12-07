@@ -1,44 +1,31 @@
-// Перемикач світлої та темної теми для трекера прочитаних книг.
-// Вибір зберігається в localStorage; за відсутності запису береться системна тема.
+// Перемикач світлої/темної теми. Вибір зберігається в localStorage;
+// при зміні теми генерується подія forum:themechange для перемальовування Canvas.
 (function () {
     'use strict';
 
-    const STORAGE_KEY = 'practicum12_theme';
-    const root = document.documentElement;
-    let saved = null;
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
 
-    try {
-        saved = localStorage.getItem(STORAGE_KEY);
-    } catch (error) {
-        saved = null;
-    }
+    var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.setAttribute('data-theme', theme);
 
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initialTheme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
-    root.setAttribute('data-theme', initialTheme);
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) { return; }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const button = document.getElementById('theme-toggle');
-        if (!button) {
-            return;
+        function render() {
+            var dark = root.getAttribute('data-theme') === 'dark';
+            btn.textContent = dark ? 'Світла тема' : 'Темна тема';
         }
 
-        function updateButtonLabel() {
-            const isDark = root.getAttribute('data-theme') === 'dark';
-            button.textContent = isDark ? 'Світла тема' : 'Темна тема';
-        }
-
-        button.addEventListener('click', () => {
-            const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', nextTheme);
-            try {
-                localStorage.setItem(STORAGE_KEY, nextTheme);
-            } catch (error) {
-                // Ігноруємо обмеження приватного режиму браузера
-            }
-            updateButtonLabel();
+        btn.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme', next); } catch (e) {}
+            render();
+            window.dispatchEvent(new CustomEvent('forum:themechange', { detail: { theme: next } }));
         });
-
-        updateButtonLabel();
+        render();
     });
 })();

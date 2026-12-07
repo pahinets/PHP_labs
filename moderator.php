@@ -39,13 +39,19 @@ $assets = is_dir(__DIR__ . '/Practicum08') ? 'Practicum08' : 'LR8';
 </form>
 <p>Пароль налаштовує власник сервера; у репозиторії його немає.</p>
 <ul>
-<?php for ($i = 1; $i <= 8; $i++):
+<?php foreach ([1, 2, 3, 4, 5, 6, 7, 8, 12] as $i):
     $local = sprintf('Practicum%02d', $i);
-    $folder = is_dir(__DIR__ . '/' . $local) ? $local : 'LR' . $i;
+    if (is_dir(__DIR__ . '/' . $local)) {
+        $folder = $local;
+    } elseif (is_dir(__DIR__ . '/LR' . $i)) {
+        $folder = 'LR' . $i;
+    } else {
+        continue;
+    }
     $page = $i <= 4 ? 'index.php' : 'index.html';
 ?>
     <li><a href="<?= $folder . '/' . $page ?>">Практикум <?= $i ?></a></li>
-<?php endfor; ?>
+<?php endforeach; ?>
 </ul>
 </div></div>
 </body>
